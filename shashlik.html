@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Шашлык-Планировщик</title>
+
+  <!-- Tailwind CSS 3 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: { DEFAULT: '#506453', dark: '#2b3a2c' },
+            sand: { DEFAULT: '#d9d7b8', light: '#e8e6d0' },
+            ember: { DEFAULT: '#ca8040', dark: '#aa6122' },
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Playfair Display 700, Inter 400/600 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='%23506453' opacity='0.04'/%3E%3Ccircle cx='10' cy='10' r='0.5' fill='%23506453' opacity='0.03'/%3E%3Ccircle cx='50' cy='50' r='0.7' fill='%23506453' opacity='0.03'/%3E%3C/svg%3E");
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* Scroll animations */
+    .fade-in-section {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .fade-in-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hide scrollbar on nav for mobile horizontal scroll */
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-sand-light">
+
+  <!-- Sticky Navigation -->
+  <nav id="mainNav" class="fixed top-0 left-0 right-0 z-50 bg-forest-dark/95 backdrop-blur-sm shadow-lg transform -translate-y-full transition-transform duration-300">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <span class="text-white font-bold text-lg hidden sm:block" style="font-family: 'Playfair Display', serif">🔥 Шашлык</span>
+      <div class="flex gap-1 sm:gap-3 overflow-x-auto scrollbar-hide text-sm">
+        <a href="#settings" class="nav-link px-3 py-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-all duration-200 whitespace-nowrap">Настройки</a>
+        <a href="#calculator" class="nav-link px-3 py-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-all duration-200 whitespace-nowrap">Калькулятор</a>
+        <a href="#shopping" class="nav-link px-3 py-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-all duration-200 whitespace-nowrap">Покупки</a>
+        <a href="#checklist" class="nav-link px-3 py-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-all duration-200 whitespace-nowrap">Сборы</a>
+        <a href="#timer" class="nav-link px-3 py-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-all duration-200 whitespace-nowrap">Таймер</a>
+        <a href="#expenses" class="nav-link px-3 py-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-all duration-200 whitespace-nowrap">Траты</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex flex-col items-center justify-center text-center px-4 overflow-hidden bg-forest-dark">
+    <!-- SVG Nature Pattern Background -->
+    <div class="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+      <svg class="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Tree pattern -->
+          <pattern id="trees" x="0" y="0" width="120" height="120" patternUnits="userSpaceOnUse">
+            <!-- Pine tree silhouette -->
+            <path d="M60 10 L75 40 L68 40 L80 65 L72 65 L85 95 L35 95 L48 65 L40 65 L52 40 L45 40 Z" fill="#506453" opacity="0.15"/>
+            <!-- Small branch -->
+            <path d="M15 80 Q20 70 25 80 Q30 70 35 80" stroke="#506453" stroke-width="1" fill="none" opacity="0.1"/>
+            <!-- Dots like berries -->
+            <circle cx="100" cy="30" r="2" fill="#506453" opacity="0.1"/>
+            <circle cx="105" cy="35" r="1.5" fill="#506453" opacity="0.08"/>
+            <circle cx="10" cy="50" r="2" fill="#506453" opacity="0.1"/>
+          </pattern>
+          <!-- Leaf scatter pattern -->
+          <pattern id="leaves" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse">
+            <!-- Leaf 1 -->
+            <path d="M30 20 Q40 5 50 20 Q40 25 30 20Z" fill="#506453" opacity="0.08" transform="rotate(15 40 15)"/>
+            <!-- Leaf 2 -->
+            <path d="M150 80 Q160 65 170 80 Q160 85 150 80Z" fill="#506453" opacity="0.06" transform="rotate(-20 160 75)"/>
+            <!-- Leaf 3 -->
+            <path d="M80 150 Q90 135 100 150 Q90 155 80 150Z" fill="#506453" opacity="0.07" transform="rotate(30 90 145)"/>
+            <!-- Smoke wisps -->
+            <path d="M120 30 Q125 20 130 25 Q135 15 140 20" stroke="#d9d7b8" stroke-width="0.8" fill="none" opacity="0.06"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#trees)"/>
+        <rect width="100%" height="100%" fill="url(#leaves)"/>
+      </svg>
+      <!-- Vertical decorative lines like the reference -->
+      <div class="absolute inset-0 flex justify-around">
+        <div class="w-px h-full bg-white/5"></div>
+        <div class="w-px h-full bg-white/5"></div>
+        <div class="w-px h-full bg-white/5"></div>
+      </div>
+      <!-- Gradient fade at bottom -->
+      <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-sand-light to-transparent"></div>
+    </div>
+
+    <div class="relative z-10 max-w-2xl mx-auto">
+      <!-- Fire / grill decorative element -->
+      <div class="text-7xl mb-6" aria-hidden="true">🔥</div>
+
+      <!-- Heading -->
+      <h1 class="text-5xl sm:text-6xl md:text-7xl font-bold text-sand-light leading-tight mb-6">
+        Шашлык-Планировщик
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="text-lg sm:text-xl text-sand/80 max-w-xl mx-auto mb-10 leading-relaxed">
+        Спланируй идеальный пикник — от&nbsp;закупок до&nbsp;последнего кусочка
+      </p>
+
+      <!-- CTA Button -->
+      <a
+        href="#settings"
+        class="inline-block rounded-full bg-ember px-8 py-4 text-lg font-semibold text-white shadow-lg
+               hover:bg-ember-dark hover:shadow-xl
+               active:scale-95
+               transition-all duration-200 ease-in-out"
+      >
+        Начать планирование
+      </a>
+    </div>
+
+    <!-- Scroll hint at bottom -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce text-sand opacity-40">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+      </svg>
+    </div>
+  </section>
+
+  <!-- Settings Section -->
+  <section id="settings" class="py-16 px-4">
+    <h2 class="text-4xl font-bold text-forest-dark text-center mb-10">Настройка компании</h2>
+
+    <div class="bg-white rounded-xl shadow-md p-8 max-w-2xl mx-auto space-y-6 fade-in-section">
+
+      <!-- Adults count -->
+      <div>
+        <label for="adults" class="block text-sm font-semibold text-forest-dark uppercase tracking-wide mb-2">
+          Количество взрослых
+        </label>
+        <input
+          type="number"
+          id="adults"
+          min="1"
+          max="50"
+          value="6"
+          class="w-24 text-center text-lg border-2 border-sand rounded-lg
+                 focus:border-ember focus:ring-2 focus:ring-ember/20 focus:outline-none
+                 py-2 transition-all duration-200"
+        >
+      </div>
+
+      <!-- Appetite toggle -->
+      <div>
+        <label class="block text-sm font-semibold text-forest-dark uppercase tracking-wide mb-2">
+          Аппетит
+        </label>
+        <div class="inline-flex gap-2 toggle-group" data-group="appetite">
+          <button type="button" data-value="light"
+            class="toggle-btn px-5 py-2 rounded-full font-semibold transition-all duration-200
+                   bg-sand text-forest-dark">
+            Лёгкий
+          </button>
+          <button type="button" data-value="medium"
+            class="toggle-btn px-5 py-2 rounded-full font-semibold transition-all duration-200
+                   bg-ember text-white">
+            Средний
+          </button>
+          <button type="button" data-value="beast"
+            class="toggle-btn px-5 py-2 rounded-full font-semibold transition-all duration-200
+                   bg-sand text-forest-dark">
+            Зверский
+          </button>
+        </div>
+      </div>
+
+      <!-- Duration toggle -->
+      <div>
+        <label class="block text-sm font-semibold text-forest-dark uppercase tracking-wide mb-2">
+          Длительность
+        </label>
+        <div class="inline-flex gap-2 toggle-group" data-group="duration">
+          <button type="button" data-value="short"
+            class="toggle-btn px-5 py-2 rounded-full font-semibold transition-all duration-200
+                   bg-ember text-white">
+            2-3 часа
+          </button>
+          <button type="button" data-value="fullday"
+            class="toggle-btn px-5 py-2 rounded-full font-semibold transition-all duration-200
+                   bg-sand text-forest-dark">
+            Полный день
+          </button>
+        </div>
+      </div>
+
+      <!-- Children checkbox + conditional input -->
+      <div>
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input
+            type="checkbox"
+            id="hasChildren"
+            class="w-5 h-5 rounded border-2 border-sand text-ember focus:ring-ember/20"
+          >
+          <span class="text-sm font-semibold text-forest-dark uppercase tracking-wide">
+            Будут дети
+          </span>
+        </label>
+        <div id="childrenGroup" class="mt-3 hidden">
+          <label for="children" class="block text-sm font-semibold text-forest-dark uppercase tracking-wide mb-2">
+            Количество детей
+          </label>
+          <input
+            type="number"
+            id="children"
+            min="1"
+            max="20"
+            value="2"
+            class="w-24 text-center text-lg border-2 border-sand rounded-lg
+                   focus:border-ember focus:ring-2 focus:ring-ember/20 focus:outline-none
+                   py-2 transition-all duration-200"
+          >
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Calculator Section -->
+  <section id="calculator" class="relative py-16 px-4 bg-forest-dark overflow-hidden">
+    <!-- Subtle SVG pattern for dark section -->
+    <div class="absolute inset-0 pointer-events-none select-none" aria-hidden="true">
+      <svg class="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="calc-trees" x="0" y="0" width="120" height="120" patternUnits="userSpaceOnUse">
+            <path d="M60 10 L75 40 L68 40 L80 65 L72 65 L85 95 L35 95 L48 65 L40 65 L52 40 L45 40 Z" fill="#506453" opacity="0.1"/>
+            <circle cx="100" cy="30" r="2" fill="#506453" opacity="0.07"/>
+            <circle cx="10" cy="50" r="2" fill="#506453" opacity="0.07"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#calc-trees)"/>
+      </svg>
+    </div>
+    <h2 class="relative text-4xl font-bold text-sand-light text-center mb-10">Что закупить</h2>
+    <div id="calculatorGrid" class="relative grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto fade-in-section">
+      <!-- Cards will be rendered by JS -->
+    </div>
+  </section>
+
+  <!-- Shopping List Section -->
+  <section id="shopping" class="py-16 px-4">
+    <h2 class="text-4xl font-bold text-forest-dark text-center mb-10">Список покупок</h2>
+    <div class="bg-white rounded-xl shadow-md p-8 max-w-2xl mx-auto fade-in-section">
+      <div id="shoppingList" class="space-y-6">
+        <!-- Generated by JS -->
+      </div>
+      <div class="mt-8 text-center">
+        <button id="copyListBtn" onclick="copyShoppingList()"
+          class="rounded-full bg-ember px-6 py-3 font-semibold text-white shadow
+                 hover:bg-ember-dark transition-all duration-200 active:scale-95">
+          Скопировать список
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Packing Checklist Section -->
+  <section id="checklist" class="relative py-16 px-4 bg-forest-dark overflow-hidden">
+    <!-- Subtle SVG pattern for dark section -->
+    <div class="absolute inset-0 pointer-events-none select-none" aria-hidden="true">
+      <svg class="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="check-trees" x="0" y="0" width="120" height="120" patternUnits="userSpaceOnUse">
+            <path d="M60 10 L75 40 L68 40 L80 65 L72 65 L85 95 L35 95 L48 65 L40 65 L52 40 L45 40 Z" fill="#506453" opacity="0.1"/>
+            <circle cx="100" cy="30" r="2" fill="#506453" opacity="0.07"/>
+            <circle cx="10" cy="50" r="2" fill="#506453" opacity="0.07"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#check-trees)"/>
+      </svg>
+    </div>
+    <h2 class="relative text-4xl font-bold text-sand-light text-center mb-10">Не забудь собрать</h2>
+    <div class="relative bg-white rounded-xl shadow-md p-8 max-w-2xl mx-auto fade-in-section">
+      <!-- Progress bar -->
+      <div class="mb-6">
+        <div class="flex justify-between text-sm font-semibold text-forest-dark mb-2">
+          <span>Прогресс сборов</span>
+          <span id="checklistProgress">0 / 0</span>
+        </div>
+        <div class="w-full bg-sand rounded-full h-3 overflow-hidden">
+          <div id="checklistBar" class="bg-ember h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="checklistItems" class="space-y-6">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Timer Section -->
+  <section id="timer" class="py-16 px-4">
+    <h2 class="text-4xl font-bold text-forest-dark text-center mb-10">Таймер жарки</h2>
+
+    <div class="bg-white rounded-xl shadow-md p-8 max-w-md mx-auto text-center fade-in-section">
+      <!-- Meat type selector -->
+      <div class="mb-8">
+        <label class="block text-sm font-semibold text-forest-dark uppercase tracking-wide mb-3">Тип мяса</label>
+        <div class="inline-flex gap-2 flex-wrap justify-center toggle-group" data-group="meat-type">
+          <button type="button" data-value="pork" data-time="300" data-sides="4"
+            class="toggle-btn meat-btn px-4 py-2 rounded-full font-semibold transition-all duration-200 bg-ember text-white text-sm">
+            Свинина
+          </button>
+          <button type="button" data-value="lamb" data-time="240" data-sides="4"
+            class="toggle-btn meat-btn px-4 py-2 rounded-full font-semibold transition-all duration-200 bg-sand text-forest-dark text-sm">
+            Баранина
+          </button>
+          <button type="button" data-value="chicken" data-time="360" data-sides="3"
+            class="toggle-btn meat-btn px-4 py-2 rounded-full font-semibold transition-all duration-200 bg-sand text-forest-dark text-sm">
+            Курица
+          </button>
+          <button type="button" data-value="veggies" data-time="180" data-sides="2"
+            class="toggle-btn meat-btn px-4 py-2 rounded-full font-semibold transition-all duration-200 bg-sand text-forest-dark text-sm">
+            Овощи
+          </button>
+        </div>
+      </div>
+
+      <!-- SVG Progress Ring + Timer Display -->
+      <div class="relative w-48 h-48 mx-auto mb-6">
+        <svg class="w-48 h-48 transform -rotate-90" viewBox="0 0 200 200">
+          <!-- Background circle -->
+          <circle cx="100" cy="100" r="90" fill="none" stroke="#d9d7b8" stroke-width="8"/>
+          <!-- Progress circle -->
+          <circle id="timerRing" cx="100" cy="100" r="90" fill="none" stroke="#ca8040" stroke-width="8"
+            stroke-linecap="round"
+            stroke-dasharray="565.48"
+            stroke-dashoffset="0"
+            class="transition-all duration-1000"/>
+        </svg>
+        <!-- Timer text overlay -->
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <div id="timerDisplay" class="text-4xl font-bold text-forest-dark font-mono">05:00</div>
+          <div id="timerSideInfo" class="text-sm text-forest mt-1">Сторона 1 из 4</div>
+        </div>
+      </div>
+
+      <!-- Flip alert (hidden by default) -->
+      <div id="flipAlert" class="hidden mb-4 py-3 px-6 bg-ember/10 rounded-xl border-2 border-ember">
+        <span class="text-xl font-bold text-ember animate-pulse">🔄 ПЕРЕВОРАЧИВАЙ!</span>
+      </div>
+
+      <!-- Control buttons -->
+      <div class="flex gap-3 justify-center">
+        <button id="timerStartBtn" onclick="startTimer()"
+          class="rounded-full bg-forest px-6 py-3 font-semibold text-white shadow hover:bg-forest-dark transition-all duration-200 active:scale-95">
+          ▶ Старт
+        </button>
+        <button id="timerPauseBtn" onclick="pauseTimer()"
+          class="rounded-full bg-sand px-6 py-3 font-semibold text-forest-dark shadow hover:bg-sand transition-all duration-200 active:scale-95 hidden">
+          ⏸ Пауза
+        </button>
+        <button onclick="resetTimer()"
+          class="rounded-full bg-sand px-6 py-3 font-semibold text-forest-dark shadow hover:opacity-80 transition-all duration-200 active:scale-95">
+          ↺ Сброс
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Expense Split Section -->
+  <section id="expenses" class="py-16 px-4">
+    <h2 class="text-4xl font-bold text-forest-dark text-center mb-10">Скинуться</h2>
+
+    <div class="bg-white rounded-xl shadow-md p-8 max-w-2xl mx-auto fade-in-section">
+      <!-- Expense rows container -->
+      <div id="expenseRows" class="space-y-3 mb-6">
+        <!-- Rows added by JS -->
+      </div>
+
+      <!-- Add expense button -->
+      <button onclick="addExpenseRow()"
+        class="w-full rounded-lg border-2 border-dashed border-sand py-3 text-forest font-semibold
+               hover:border-ember hover:text-ember transition-all duration-200">
+        + Добавить трату
+      </button>
+
+      <!-- Summary card -->
+      <div class="mt-8 bg-sand-light rounded-xl p-6 space-y-3">
+        <div class="flex justify-between items-center">
+          <span class="text-forest font-semibold">Итого:</span>
+          <span id="expenseTotal" class="text-2xl font-bold text-forest-dark">0 ₽</span>
+        </div>
+        <div class="border-t border-sand pt-3 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-forest">На каждого взрослого:</span>
+            <span id="expensePerAdult" class="font-bold text-forest-dark">0 ₽</span>
+          </div>
+          <div id="expensePerWithKids" class="flex justify-between items-center hidden">
+            <span class="text-forest text-sm">На каждого (дети × 0.5):</span>
+            <span id="expensePerEffective" class="font-bold text-forest-dark">0 ₽</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12 text-center bg-forest-dark">
+    <p class="text-sand/60">Шашлык-Планировщик 2026</p>
+    <p class="mt-1 text-sand/40">Приятного аппетита! 🍖</p>
+  </footer>
+
+  <script>
+    // --- Toggle button logic ---
+    document.querySelectorAll('.toggle-group').forEach(group => {
+      const buttons = group.querySelectorAll('.toggle-btn');
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          buttons.forEach(b => {
+            b.classList.remove('bg-ember', 'text-white');
+            b.classList.add('bg-sand', 'text-forest-dark');
+          });
+          btn.classList.remove('bg-sand', 'text-forest-dark');
+          btn.classList.add('bg-ember', 'text-white');
+          document.dispatchEvent(new CustomEvent('settings-changed'));
+        });
+      });
+    });
+
+    // --- Children input visibility toggle ---
+    const hasChildrenCheckbox = document.getElementById('hasChildren');
+    const childrenGroup = document.getElementById('childrenGroup');
+
+    hasChildrenCheckbox.addEventListener('change', () => {
+      childrenGroup.classList.toggle('hidden', !hasChildrenCheckbox.checked);
+      document.dispatchEvent(new CustomEvent('settings-changed'));
+    });
+
+    // --- Dispatch settings-changed on number input changes ---
+    document.getElementById('adults').addEventListener('input', () => {
+      document.dispatchEvent(new CustomEvent('settings-changed'));
+    });
+    document.getElementById('children').addEventListener('input', () => {
+      document.dispatchEvent(new CustomEvent('settings-changed'));
+    });
+
+    // --- getSettings function ---
+    function getSettings() {
+      const adults = parseInt(document.getElementById('adults').value, 10) || 1;
+
+      const appetiteGroup = document.querySelector('[data-group="appetite"]');
+      const activeAppetite = appetiteGroup.querySelector('.bg-ember');
+      const appetite = activeAppetite ? activeAppetite.dataset.value : 'medium';
+
+      const durationGroup = document.querySelector('[data-group="duration"]');
+      const activeDuration = durationGroup.querySelector('.bg-ember');
+      const duration = activeDuration ? activeDuration.dataset.value : 'short';
+
+      const hasChildren = document.getElementById('hasChildren').checked;
+      const children = hasChildren
+        ? parseInt(document.getElementById('children').value, 10) || 0
+        : 0;
+
+      return { adults, appetite, duration, children };
+    }
+
+    // --- Helper to round to 1 decimal ---
+    function round(n) {
+      return Math.round(n * 10) / 10;
+    }
+
+    // --- Calculator engine ---
+    function calculateProducts(settings) {
+      const { adults, appetite, duration, children } = settings;
+
+      // Appetite multipliers for meat (grams per person)
+      const meatPerPerson = { light: 300, medium: 400, beast: 500 };
+      const childMeatMultiplier = 0.5;
+      const effectivePeople = adults + (children * childMeatMultiplier);
+      const isFullDay = duration === 'fullday';
+
+      // Meat total in kg
+      const meatKg = (effectivePeople * meatPerPerson[appetite]) / 1000;
+
+      return {
+        meat: {
+          icon: '\u{1F969}',
+          title: '\u041C\u044F\u0441\u043E',
+          items: [
+            { name: '\u0421\u0432\u0438\u043D\u0438\u043D\u0430 (\u0448\u0435\u044F/\u043B\u043E\u043F\u0430\u0442\u043A\u0430)', amount: round(meatKg * 0.7), unit: '\u043A\u0433' },
+            { name: '\u041A\u0443\u0440\u0438\u0446\u0430 (\u0431\u0451\u0434\u0440\u0430)', amount: round(meatKg * 0.3), unit: '\u043A\u0433' },
+          ]
+        },
+        marinade: {
+          icon: '\u{1F9C5}',
+          title: '\u041C\u0430\u0440\u0438\u043D\u0430\u0434',
+          items: [
+            { name: '\u041B\u0443\u043A \u0440\u0435\u043F\u0447\u0430\u0442\u044B\u0439', amount: Math.ceil(meatKg * 2), unit: '\u0448\u0442' },
+            { name: '\u041B\u0438\u043C\u043E\u043D', amount: Math.ceil(meatKg), unit: '\u0448\u0442' },
+            { name: '\u0421\u043E\u043B\u044C', amount: round(meatKg * 15), unit: '\u0433' },
+            { name: '\u041F\u0435\u0440\u0435\u0446 \u0447\u0451\u0440\u043D\u044B\u0439', amount: round(meatKg * 5), unit: '\u0433' },
+            { name: '\u0417\u0438\u0440\u0430', amount: round(meatKg * 3), unit: '\u0433' },
+            { name: '\u041F\u0430\u043F\u0440\u0438\u043A\u0430', amount: round(meatKg * 5), unit: '\u0433' },
+          ]
+        },
+        veggies: {
+          icon: '\u{1F96C}',
+          title: '\u041E\u0432\u043E\u0449\u0438 \u043D\u0430 \u0433\u0440\u0438\u043B\u044C',
+          items: [
+            { name: '\u041F\u043E\u043C\u0438\u0434\u043E\u0440\u044B', amount: Math.ceil(effectivePeople * 0.5), unit: '\u0448\u0442' },
+            { name: '\u041F\u0435\u0440\u0435\u0446 \u0431\u043E\u043B\u0433\u0430\u0440\u0441\u043A\u0438\u0439', amount: Math.ceil(effectivePeople * 0.5), unit: '\u0448\u0442' },
+            { name: '\u0411\u0430\u043A\u043B\u0430\u0436\u0430\u043D\u044B', amount: Math.ceil(effectivePeople * 0.3), unit: '\u0448\u0442' },
+            { name: '\u0428\u0430\u043C\u043F\u0438\u043D\u044C\u043E\u043D\u044B', amount: round(effectivePeople * 50 / 1000), unit: '\u043A\u0433' },
+          ]
+        },
+        sides: {
+          icon: '\u{1FAD3}',
+          title: '\u0413\u0430\u0440\u043D\u0438\u0440\u044B \u0438 \u0441\u043E\u0443\u0441\u044B',
+          items: [
+            { name: '\u041B\u0430\u0432\u0430\u0448', amount: Math.ceil((adults + children) / 3), unit: '\u0443\u043F' },
+            { name: '\u0417\u0435\u043B\u0435\u043D\u044C (\u043A\u0438\u043D\u0437\u0430, \u0443\u043A\u0440\u043E\u043F, \u0431\u0430\u0437\u0438\u043B\u0438\u043A)', amount: Math.ceil((adults + children) / 4), unit: '\u043F\u0443\u0447\u043E\u043A' },
+            { name: '\u041A\u0435\u0442\u0447\u0443\u043F', amount: Math.ceil((adults + children) / 5), unit: '\u0431\u0443\u0442' },
+            { name: '\u0410\u0434\u0436\u0438\u043A\u0430/\u0442\u043A\u0435\u043C\u0430\u043B\u0438', amount: Math.ceil((adults + children) / 6), unit: '\u0431\u0443\u0442' },
+          ]
+        },
+        drinks: {
+          icon: '\u{1F964}',
+          title: '\u041D\u0430\u043F\u0438\u0442\u043A\u0438',
+          items: [
+            { name: '\u0412\u043E\u0434\u0430', amount: round((adults * (isFullDay ? 2 : 1.5)) + (children * 1)), unit: '\u043B' },
+            { name: '\u0421\u043E\u043A/\u043B\u0438\u043C\u043E\u043D\u0430\u0434', amount: round((adults + children) * 0.5), unit: '\u043B' },
+          ]
+        },
+        supplies: {
+          icon: '\u{1F525}',
+          title: '\u0423\u0433\u043E\u043B\u044C \u0438 \u0440\u0430\u0441\u0445\u043E\u0434\u043D\u0438\u043A\u0438',
+          items: [
+            { name: '\u0423\u0433\u043E\u043B\u044C', amount: round(effectivePeople * (isFullDay ? 1.5 : 1) / 2), unit: '\u043A\u0433' },
+            { name: '\u0422\u0430\u0440\u0435\u043B\u043A\u0438', amount: (adults + children) * 2, unit: '\u0448\u0442' },
+            { name: '\u0421\u0442\u0430\u043A\u0430\u043D\u044B', amount: (adults + children) * 2, unit: '\u0448\u0442' },
+            { name: '\u0421\u0430\u043B\u0444\u0435\u0442\u043A\u0438', amount: 1, unit: '\u0443\u043F' },
+          ]
+        }
+      };
+    }
+
+    // --- Render calculator cards ---
+    function renderCalculator(products) {
+      const grid = document.getElementById('calculatorGrid');
+      grid.innerHTML = Object.values(products).map(cat => `
+        <div class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow duration-200">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="text-3xl">${cat.icon}</span>
+            <h3 class="text-xl font-bold text-forest-dark">${cat.title}</h3>
+          </div>
+          <ul class="space-y-2">
+            ${cat.items.map(item => `
+              <li class="flex justify-between items-center text-forest">
+                <span>${item.name}</span>
+                <span class="font-semibold text-forest-dark whitespace-nowrap ml-4">${item.amount} ${item.unit}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    // --- Render shopping list with checkboxes ---
+    let shoppingListListenerAttached = false;
+
+    function renderShoppingList(products) {
+      const container = document.getElementById('shoppingList');
+
+      // Bug 1 fix: Save checked checkbox indices before re-rendering
+      const checkedIndices = new Set();
+      container.querySelectorAll('.shopping-check').forEach((cb, i) => {
+        if (cb.checked) checkedIndices.add(i);
+      });
+
+      container.innerHTML = Object.values(products).map(cat => `
+        <div>
+          <h3 class="flex items-center gap-2 text-lg font-bold text-forest-dark mb-3">
+            <span>${cat.icon}</span> ${cat.title}
+          </h3>
+          <div class="space-y-2">
+            ${cat.items.map((item, i) => `
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input type="checkbox" class="shopping-check w-5 h-5 rounded border-2 border-sand text-ember focus:ring-ember/20">
+                <span class="flex-1 flex justify-between transition-all duration-200">
+                  <span>${item.name}</span>
+                  <span class="font-semibold text-forest-dark">${item.amount} ${item.unit}</span>
+                </span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      // Bug 1 fix: Restore checked checkbox states after re-rendering
+      container.querySelectorAll('.shopping-check').forEach((cb, i) => {
+        if (checkedIndices.has(i)) {
+          cb.checked = true;
+          const span = cb.nextElementSibling;
+          span.classList.add('line-through', 'opacity-50');
+        }
+      });
+
+      // Bug 2 fix: Attach event delegation listener only once
+      if (!shoppingListListenerAttached) {
+        shoppingListListenerAttached = true;
+        container.addEventListener('change', (e) => {
+          if (e.target.classList.contains('shopping-check')) {
+            const span = e.target.nextElementSibling;
+            span.classList.toggle('line-through', e.target.checked);
+            span.classList.toggle('opacity-50', e.target.checked);
+          }
+        });
+      }
+    }
+
+    // --- Copy unchecked shopping list items to clipboard ---
+    function copyShoppingList() {
+      const products = calculateProducts(getSettings());
+      const uncheckedItems = [];
+      const checkboxes = document.querySelectorAll('.shopping-check');
+      let idx = 0;
+
+      Object.values(products).forEach(cat => {
+        const categoryItems = [];
+        cat.items.forEach(item => {
+          if (!checkboxes[idx] || !checkboxes[idx].checked) {
+            categoryItems.push(`  - ${item.name} — ${item.amount} ${item.unit}`);
+          }
+          idx++;
+        });
+        if (categoryItems.length > 0) {
+          uncheckedItems.push(`${cat.title}:\n${categoryItems.join('\n')}`);
+        }
+      });
+
+      const text = uncheckedItems.join('\n\n');
+      const btn = document.getElementById('copyListBtn');
+      const originalText = btn.textContent;
+
+      function showCopySuccess() {
+        btn.textContent = 'Скопировано!';
+        btn.classList.add('bg-forest', 'hover:bg-forest');
+        btn.classList.remove('bg-ember', 'hover:bg-ember-dark');
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.classList.remove('bg-forest', 'hover:bg-forest');
+          btn.classList.add('bg-ember', 'hover:bg-ember-dark');
+        }, 2000);
+      }
+
+      function showCopyError() {
+        btn.textContent = 'Ошибка копирования';
+        btn.classList.add('bg-red-500', 'hover:bg-red-500');
+        btn.classList.remove('bg-ember', 'hover:bg-ember-dark');
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.classList.remove('bg-red-500', 'hover:bg-red-500');
+          btn.classList.add('bg-ember', 'hover:bg-ember-dark');
+        }, 2000);
+      }
+
+      // Bug 4 fix: Fallback using execCommand for file:// protocol or unsupported browsers
+      function fallbackCopy(str) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = str;
+          textarea.style.position = 'fixed';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (ok) {
+            showCopySuccess();
+          } else {
+            showCopyError();
+          }
+        } catch (e) {
+          showCopyError();
+        }
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showCopySuccess).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    // --- Packing checklist data ---
+    const packingItems = {
+      grill: {
+        icon: '\u{1F527}',
+        title: 'Мангал и инструменты',
+        items: ['Мангал', 'Шампуры', 'Решётка для гриля', 'Щипцы']
+      },
+      fire: {
+        icon: '\u{1F525}',
+        title: 'Огонь',
+        items: ['Розжиг', 'Спички / зажигалка']
+      },
+      kitchen: {
+        icon: '\u{1F37D}\u{FE0F}',
+        title: 'Кухня',
+        items: ['Ножи', 'Разделочная доска', 'Тарелки', 'Стаканы', 'Вилки / шпажки']
+      },
+      comfort: {
+        icon: '\u{1F9FA}',
+        title: 'Комфорт',
+        items: ['Салфетки', 'Мешки для мусора', 'Покрывало / плед', 'Складные стулья']
+      },
+      safety: {
+        icon: '\u{1F3E5}',
+        title: 'Безопасность',
+        items: ['Аптечка', 'Репеллент от комаров', 'Солнцезащитный крем', 'Вода для тушения']
+      }
+    };
+
+    function renderChecklist() {
+      const container = document.getElementById('checklistItems');
+      container.innerHTML = Object.values(packingItems).map(cat => `
+        <div>
+          <h3 class="flex items-center gap-2 text-lg font-bold text-forest-dark mb-3">
+            <span>${cat.icon}</span> ${cat.title}
+          </h3>
+          <div class="space-y-2">
+            ${cat.items.map(item => `
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" class="checklist-check w-5 h-5 rounded border-2 border-sand text-ember focus:ring-ember/20">
+                <span class="text-forest transition-all duration-200">${item}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      // Add event delegation for progress and styling
+      container.addEventListener('change', (e) => {
+        if (e.target.classList.contains('checklist-check')) {
+          const span = e.target.nextElementSibling;
+          span.classList.toggle('line-through', e.target.checked);
+          span.classList.toggle('opacity-50', e.target.checked);
+          updateChecklistProgress();
+        }
+      });
+    }
+
+    function updateChecklistProgress() {
+      const all = document.querySelectorAll('.checklist-check');
+      const checked = document.querySelectorAll('.checklist-check:checked');
+      const total = all.length;
+      const done = checked.length;
+
+      document.getElementById('checklistProgress').textContent = `${done} / ${total}`;
+      const pct = total > 0 ? (done / total * 100) : 0;
+      document.getElementById('checklistBar').style.width = pct + '%';
+
+      // Change color when complete
+      const bar = document.getElementById('checklistBar');
+      if (done === total && total > 0) {
+        bar.classList.remove('bg-ember');
+        bar.classList.add('bg-forest');
+      } else {
+        bar.classList.remove('bg-forest');
+        bar.classList.add('bg-ember');
+      }
+    }
+
+    // --- Initial render ---
+    const initialProducts = calculateProducts(getSettings());
+    renderCalculator(initialProducts);
+    renderShoppingList(initialProducts);
+    renderChecklist();
+    updateChecklistProgress();
+
+    // --- Re-render on settings change ---
+    document.addEventListener('settings-changed', () => {
+      const products = calculateProducts(getSettings());
+      renderCalculator(products);
+      renderShoppingList(products);
+    });
+
+    // --- Timer state ---
+    let timerInterval = null;
+    let autoAdvanceTimeout = null; // Bug 3 fix: track auto-advance timeout
+    let timeLeft = 300; // seconds
+    let totalTime = 300;
+    let currentSide = 1;
+    let totalSides = 4;
+    let isRunning = false;
+
+    // --- Get selected meat config ---
+    function getSelectedMeat() {
+      const group = document.querySelector('[data-group="meat-type"]');
+      const active = group.querySelector('.bg-ember');
+      if (!active) return { time: 300, sides: 4 };
+      return {
+        time: parseInt(active.dataset.time),
+        sides: parseInt(active.dataset.sides)
+      };
+    }
+
+    // --- Timer display update ---
+    function updateTimerDisplay() {
+      const mins = Math.floor(timeLeft / 60);
+      const secs = timeLeft % 60;
+      document.getElementById('timerDisplay').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      // Update SVG ring
+      const ring = document.getElementById('timerRing');
+      const circumference = 2 * Math.PI * 90; // 565.48
+      const offset = circumference * (1 - timeLeft / totalTime);
+      ring.setAttribute('stroke-dashoffset', offset);
+
+      // Color transition: ember -> forest as time progresses
+      const progress = 1 - (timeLeft / totalTime);
+      if (progress > 0.8) {
+        ring.setAttribute('stroke', '#506453'); // forest
+      } else {
+        ring.setAttribute('stroke', '#ca8040'); // ember
+      }
+
+      document.getElementById('timerSideInfo').textContent =
+        `Сторона ${currentSide} из ${totalSides}`;
+    }
+
+    // --- Start timer ---
+    function startTimer() {
+      if (isRunning) return;
+      isRunning = true;
+
+      document.getElementById('timerStartBtn').classList.add('hidden');
+      document.getElementById('timerPauseBtn').classList.remove('hidden');
+      document.getElementById('flipAlert').classList.add('hidden');
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          isRunning = false;
+          playBeep();
+
+          if (currentSide < totalSides) {
+            // Show flip alert, auto-advance to next side after 3 seconds
+            document.getElementById('flipAlert').classList.remove('hidden');
+            currentSide++;
+            const meat = getSelectedMeat();
+            timeLeft = meat.time;
+            totalTime = meat.time;
+            updateTimerDisplay();
+
+            // Auto-start next side after 3 seconds
+            autoAdvanceTimeout = setTimeout(() => {
+              autoAdvanceTimeout = null;
+              document.getElementById('flipAlert').classList.add('hidden');
+              startTimer();
+            }, 3000);
+          } else {
+            // All sides done
+            document.getElementById('flipAlert').classList.remove('hidden');
+            document.getElementById('flipAlert').innerHTML =
+              '<span class="text-xl font-bold text-forest">✅ Готово! Приятного аппетита!</span>';
+            document.getElementById('timerStartBtn').classList.remove('hidden');
+            document.getElementById('timerPauseBtn').classList.add('hidden');
+          }
+        }
+      }, 1000);
+    }
+
+    // --- Pause timer ---
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      clearTimeout(autoAdvanceTimeout); // Bug 3 fix
+      autoAdvanceTimeout = null;
+      isRunning = false;
+      document.getElementById('timerStartBtn').classList.remove('hidden');
+      document.getElementById('timerPauseBtn').classList.add('hidden');
+    }
+
+    // --- Reset timer ---
+    function resetTimer() {
+      clearInterval(timerInterval);
+      clearTimeout(autoAdvanceTimeout); // Bug 3 fix
+      autoAdvanceTimeout = null;
+      isRunning = false;
+      currentSide = 1;
+      const meat = getSelectedMeat();
+      timeLeft = meat.time;
+      totalTime = meat.time;
+      totalSides = meat.sides;
+      updateTimerDisplay();
+
+      document.getElementById('flipAlert').classList.add('hidden');
+      document.getElementById('flipAlert').innerHTML =
+        '<span class="text-xl font-bold text-ember animate-pulse">🔄 ПЕРЕВОРАЧИВАЙ!</span>';
+      document.getElementById('timerStartBtn').classList.remove('hidden');
+      document.getElementById('timerPauseBtn').classList.add('hidden');
+    }
+
+    // --- Web Audio beep ---
+    // Bug 6 fix: Lazy singleton AudioContext to prevent leak
+    let audioCtx = null;
+
+    function playBeep() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        // Resume context if suspended (browser autoplay policy)
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        // Play 3 short beeps
+        [0, 0.2, 0.4].forEach(delay => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.frequency.value = 880;
+          osc.type = 'sine';
+          gain.gain.value = 0.3;
+          osc.start(audioCtx.currentTime + delay);
+          osc.stop(audioCtx.currentTime + delay + 0.15);
+        });
+      } catch (e) {
+        // Web Audio not available, silent fallback
+      }
+    }
+
+    // --- Meat type toggle handler ---
+    document.querySelectorAll('.meat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Reset timer when meat type changes
+        setTimeout(resetTimer, 0); // setTimeout to let toggle visual update first
+      });
+    });
+
+    // Initialize timer display
+    resetTimer();
+
+    // --- Expense split calculator ---
+    let expenseRowCount = 0;
+
+    function addExpenseRow(name = '', amount = '') {
+      expenseRowCount++;
+
+      // Bug 5 fix: Use DOM API instead of innerHTML to prevent XSS
+      const row = document.createElement('div');
+      row.className = 'flex gap-3 items-center expense-row';
+
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.placeholder = 'Название траты';
+      nameInput.value = name;
+      nameInput.className = 'flex-1 px-4 py-2 border-2 border-sand rounded-lg text-forest-dark focus:border-ember focus:ring-2 focus:ring-ember/20 focus:outline-none transition-all duration-200';
+
+      const amountInput = document.createElement('input');
+      amountInput.type = 'number';
+      amountInput.placeholder = '₽';
+      amountInput.value = amount;
+      amountInput.min = '0';
+      amountInput.className = 'w-28 px-4 py-2 border-2 border-sand rounded-lg text-forest-dark text-right focus:border-ember focus:ring-2 focus:ring-ember/20 focus:outline-none transition-all duration-200 expense-amount';
+
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'w-10 h-10 flex items-center justify-center rounded-lg text-forest/50 hover:bg-red-50 hover:text-red-500 transition-all duration-200';
+      removeBtn.textContent = '\u2715';
+      removeBtn.addEventListener('click', () => {
+        row.remove();
+        updateExpenseSummary();
+      });
+
+      row.appendChild(nameInput);
+      row.appendChild(amountInput);
+      row.appendChild(removeBtn);
+
+      document.getElementById('expenseRows').appendChild(row);
+
+      // Listen for amount changes
+      amountInput.addEventListener('input', updateExpenseSummary);
+    }
+
+    function updateExpenseSummary() {
+      const amounts = document.querySelectorAll('.expense-amount');
+      let total = 0;
+      amounts.forEach(input => {
+        total += parseFloat(input.value) || 0;
+      });
+
+      const settings = getSettings();
+      const perAdult = settings.adults > 0 ? Math.ceil(total / settings.adults) : 0;
+      const effectivePeople = settings.adults + (settings.children * 0.5);
+      const perEffective = effectivePeople > 0 ? Math.ceil(total / effectivePeople) : 0;
+
+      document.getElementById('expenseTotal').textContent = `${total.toLocaleString('ru-RU')} ₽`;
+      document.getElementById('expensePerAdult').textContent = `${perAdult.toLocaleString('ru-RU')} ₽`;
+      document.getElementById('expensePerEffective').textContent = `${perEffective.toLocaleString('ru-RU')} ₽`;
+
+      // Show/hide kids row
+      const kidsRow = document.getElementById('expensePerWithKids');
+      if (settings.children > 0) {
+        kidsRow.classList.remove('hidden');
+      } else {
+        kidsRow.classList.add('hidden');
+      }
+    }
+
+    // Add one default empty row
+    addExpenseRow();
+
+    // Update expense summary when settings change (people count might change)
+    document.addEventListener('settings-changed', updateExpenseSummary);
+
+    // --- Sticky nav: show when scrolled past hero ---
+    const mainNav = document.getElementById('mainNav');
+    const heroSection = document.querySelector('section:first-of-type'); // hero
+
+    const navObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          mainNav.classList.add('-translate-y-full');
+        } else {
+          mainNav.classList.remove('-translate-y-full');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    navObserver.observe(heroSection);
+
+    // --- Active nav link highlight ---
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          navLinks.forEach(link => {
+            if (link.getAttribute('href') === `#${id}`) {
+              link.classList.add('bg-white/20', 'text-white');
+              link.classList.remove('text-white/70');
+            } else {
+              link.classList.remove('bg-white/20', 'text-white');
+              link.classList.add('text-white/70');
+            }
+          });
+        }
+      });
+    }, { threshold: 0.3, rootMargin: '-10% 0px -60% 0px' });
+
+    sections.forEach(s => {
+      if (s.id) sectionObserver.observe(s);
+    });
+
+    // --- Fade-in on scroll ---
+    const fadeObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.fade-in-section').forEach(el => fadeObserver.observe(el));
+  </script>
+
+</body>
+</html>
